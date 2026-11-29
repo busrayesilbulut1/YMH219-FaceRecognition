@@ -74,13 +74,13 @@ dotnet run
 
 ## Ekran Görüntüleri
 
-**Fotoğraf üzerinde yüz algılama**
+**Canlı kamerada tanıma: Büşra etiketi**
 
-![Fotoğraftan yüz algılama](screenshots/ekran1.png)
+![Canlı kamerada tanıma: Büşra etiketi](screenshots/ekran1.png)
 
-**Canlı kamera ile yüz algılama**
+**Canlı kamerada tanıma: Büşra_Bagli etiketi**
 
-![Canlı kamera](screenshots/ekran2.png)
+![Canlı kamerada tanıma: Büşra_Bagli etiketi](screenshots/ekran2.png)
 
 ## Kapsam ve Güvenlik
 
