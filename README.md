@@ -1,55 +1,97 @@
-﻿# YMH219 - Yüz Tespiti (Face Detection) Uygulaması
+# YMH219 - Yüz Algılama ve Tanıma Uygulaması
 
-**Öğrenci:** Büşra Yeşilbulut  
-**Öğrenci No:** 240541094  
-**Ders:** YMH219 - Nesne Tabanlı Programlama  
+Nesne Tabanlı Programlama (YMH 219) dersi kapsamında C# Windows Forms ve **OpenCvSharp4** kullanılarak geliştirilmiş yüz algılama ve tanıma uygulamasıdır. Kameradan veya seçilen bir görüntüden alınan karelerde yüzler **Haar Cascade** ile bulunur ve dikdörtgenle işaretlenir. Kullanıcının eklediği gönüllü/yerel yüz örnekleriyle eğitilen **LBPH** modeli, her yüz için tahmin edilen kişiyi (etiketi) ve güven skorunu gösterir.
 
----
+- **Öğrenci Adı Soyadı:** Büşra Yeşilbulut
+- **Öğrenci Numarası:** 240541094
 
-## Proje Özeti
+## Kullanılan Teknolojiler / NuGet Paketleri
 
-Bu proje, **C# (.NET 10) Windows Forms** ve **OpenCvSharp4** kütüphanesi kullanılarak geliştirilmiş, hem **canlı web kamerası akışı** hem de **statik görsel dosyaları** üzerinde gerçek zamanlı insan yüzü tespiti yapabilen bir masaüstü uygulamasıdır. Uygulama, **Haar Cascade (`haarcascade_frontalface_default.xml`)** sınıflandırıcı modelini kullanarak görüntü karelerindeki yüz bölgelerini tespit eder, yeşil çerçeve ve numara etiketiyle işaretler ve işlenmiş görüntünün diske kaydedilmesine olanak tanır.
+- C# / .NET 10, Windows Forms
+- `OpenCvSharp4.Windows`: OpenCV ve Windows için yerel kütüphaneler (yüz algılama `CascadeClassifier`, yüz tanıma `LBPHFaceRecognizer`)
+- `OpenCvSharp4.Extensions`: OpenCV `Mat` görüntülerini `Bitmap`'e çevirme (`BitmapConverter`)
+- Model dosyası: `haarcascade_frontalface_default.xml` (OpenCV ile gelen hazır yüz algılama modeli)
 
----
+## Proje Yapısı
 
-## Mimari ve Nesne Tabanlı Programlama (OOP) Yapısı
+| Dosya | Sorumluluk |
+|---|---|
+| `FaceDetectorService.cs` | Haar Cascade modelini yükler, görüntüyü gri tonlamaya çevirir ve yüzlerin konumlarını bulur. |
+| `FaceRecognizerService.cs` | Yüz örneklerini etiket klasörlerinde saklar, LBPH modelini eğitir, etiket ve güven skoru tahmin eder. |
+| `CameraCaptureService.cs` | Web kamerasını açar, kareleri okur ve kamerayı serbest bırakır. |
+| `MainForm.cs` | Arayüz olayları: kamera, görüntü seçme, örnek ekleme, eğitim, sonuçların gösterilmesi. |
 
-| Sınıf / Dosya | Sorumluluk |
-| :--- | :--- |
-| **`FaceDetectorService.cs`** | Haar Cascade modelini yükler; gelen `Mat` karesini gri tonlamaya çevirip histogram eşitleme (`EqualizeHist`) uygular, `DetectMultiScale` ile yüz koordinatlarını bulur ve çerçeve/etiket çizimini gerçekleştirir. `IDisposable` arayüzü ile doğal OpenCV bellek kaynaklarını serbest bırakır. |
-| **`CameraCaptureService.cs`** | `VideoCapture` (DirectShow) üzerinden web kamerası oturumunu başlatır, kareleri güvenli şekilde okur (`ReadFrame`) ve kamera kapatıldığında donanım kaynağını serbest bırakır. |
-| **`MainForm.cs` & `MainForm.Designer.cs`** | Canlı kamera zamanlayıcısını (`Timer`), dosya seçme/kaydetme diyaloglarını ve işlenmiş `Mat` karelerinin `PictureBox` üzerinde görüntülenmesini yönetir. |
-
----
-
-## Özellikler
-
-- **Canlı Kamera Yüz Tespiti:** 30 FPS (`33 ms` aralıklı zamanlayıcı) ile web kamerasından anlık görüntü akışı üzerinde gerçek zamanlı yüz algılama.
-- **Fotoğraftan Yüz Bulma:** `.jpg`, `.jpeg`, `.png` ve `.bmp` formatındaki görsellerde tekli veya çoklu yüz tespiti.
-- **Canlı Sayaç ve Durum Çubuğu:** Algılanan toplam yüz sayısını (`Yüz: N`) ve aktif işlem durumunu anlık raporlama.
-- **İşlenmiş Görüntüyü Kaydetme:** Üzerine yüz çerçeveleri çizilmiş görüntüyü `.png` veya `.jpg` olarak dışa aktarma.
-- **Bellek Güvenliği (`IDisposable`):** Her kare dönüşümünde eski `Bitmap` ve `Mat` nesnelerinin `Dispose()` edilmesiyle bellek sızıntılarının önlenmesi.
-
----
+Tüm servis sınıfları `IDisposable` arayüzünü uygular; OpenCV nesneleri kullanıldıktan sonra serbest bırakılır.
 
 ## Kurulum ve Çalıştırma
 
-1. Depoyu bilgisayarınıza klonlayın:
-   ```bash
-   git clone https://github.com/busrayesilbulut1/YMH219-FaceDetection.git
-   cd YMH219-FaceDetection
-   ```
-2. Uygulamayı derleyip başlatın:
-   ```bash
-   dotnet run
-   ```
+**Gereksinimler:** Windows, .NET 10 SDK veya .NET 10'u destekleyen Visual Studio (ör. Visual Studio 2026) ve canlı mod için bir web kamerası.
 
----
+### Visual Studio ile
+
+1. Depoyu klonlayın:
+   ```bash
+   git clone https://github.com/busrayesilbulut1/YMH219-FaceRecognition.git
+   ```
+2. `YMH219-FaceDetection.slnx` dosyasını Visual Studio ile açın. NuGet paketleri derleme sırasında otomatik geri yüklenir.
+3. `F5` ile uygulamayı çalıştırın.
+
+### Terminal ile
+
+```bash
+cd YMH219-FaceRecognition
+dotnet run
+```
+
+## Kullanım: Tanıma Demosu
+
+1. **Kamerayı Başlat**'a tıklayın (veya **Görüntü Seç** ile bir fotoğraf açın).
+2. *Etiket (Ad)* kutusuna kişinin adını yazın (ör. `Büşra`) ve farklı açı/ifadelerde **Örnek Ekle**'ye birkaç kez (5–10 kez) basın.
+3. İkinci kişi için (gönüllü bir arkadaş veya farklı bir etiket) aynı işlemi tekrarlayın.
+4. **Modeli Eğit**'e tıklayın. En az iki farklı etiket gerekir.
+5. Artık her yüzün üzerinde tahmin edilen ad ve skor görünür; alt satırda da `Tahmin: Büşra (skor: 42.3)` biçiminde gösterilir.
+
+**Güven skoru:** LBPH mesafesidir; değer **ne kadar düşükse eşleşme o kadar güçlüdür**. Skor 80'in üzerindeyse yüz **"Bilinmiyor"** olarak işaretlenir (turuncu çerçeve).
+
+Örnekler `%LOCALAPPDATA%\YMH219-FaceRecognition\yuz_ornekleri\<etiket>\` klasörüne 100×100 gri PNG olarak kaydedilir ve uygulama açılırken otomatik yüklenip model yeniden eğitilir. **Örnekleri Sil** butonu tüm örnekleri ve modeli kaldırır.
+
+## Temel Özellikler
+
+- Canlı kamera görüntüsünde (yaklaşık 30 kare/sn) ve seçilen fotoğraflarda yüz algılama
+- Aynı karede birden fazla yüzü dikdörtgenle işaretleme
+- Etiketli yüz örneği ekleme ve örnekleri klasörde saklama (basit eğitim ekranı)
+- LBPH ile yüz tanıma; tahmin edilen etiket ve güven skorunun hem görüntüde hem arayüzde gösterilmesi
+- Tanınmayan yüzler için "Bilinmiyor" etiketi
+- İşlenmiş görüntüyü `.png` / `.jpg` olarak kaydetme
+- Durum satırıyla aktif işlemin gösterilmesi
+
+### Hata Yönetimi
+
+- **Model dosyası bulunamazsa** uygulama çökmez; kullanıcıya hata mesajı gösterilir ve kamera/görüntü butonları devre dışı kalır.
+- **Kamera açılamazsa** (bağlı değil veya başka uygulama kullanıyor) uyarı verilir.
+- Okunamayan görsel, yüz bulunamayan kare, boş etiket ve tek etiketle eğitim denemesi için açıklayıcı mesajlar gösterilir.
+- Türkçe karakter içeren dosya yolları (ör. `Masaüstü`) desteklenir.
 
 ## Ekran Görüntüleri
 
-### 1. Fotoğraftan Yüz Tespiti
-![Fotoğraftan Yüz Tespiti](screenshots/ekran1.png)
+**Fotoğraf üzerinde yüz algılama**
 
-### 2. Canlı Kamera ile Gerçek Zamanlı Yüz Tespiti
-![Canlı Kamera Yüz Tespiti](screenshots/ekran2.png)
+![Fotoğraftan yüz algılama](screenshots/ekran1.png)
+
+**Canlı kamera ile yüz algılama**
+
+![Canlı kamera](screenshots/ekran2.png)
+
+## Kapsam ve Güvenlik
+
+Bu uygulama yalnızca ders kapsamında, **kendi yüzüm ve izin veren gönüllülerin** örnekleriyle yerel olarak kullanılmıştır. Yüz örnekleri yalnızca kullanıcının bilgisayarında saklanır, hiçbir yere gönderilmez ve depoya yüklenmez. Uygulama izinsiz kimlik takibi veya gizli görüntü toplama amacıyla kullanılmamalıdır.
+
+## Bilinen Sınırlamalar / Geliştirme Notları
+
+- Haar Cascade yalnızca **önden bakan** yüzlerde iyi çalışır; profil, eğik açı, gözlük yansıması veya düşük ışıkta bazı yüzler algılanmayabilir.
+- LBPH, az sayıda örnekle çalışan basit bir yöntemdir; ışık ve açı değişimlerinde yanlış tahmin yapabilir. Doğruluk, her kişi için eklenen örnek sayısı ve çeşitliliğiyle artar.
+- "Bilinmiyor" eşiği (80) sabittir; farklı kamera/ışık koşullarında ayar gerektirebilir.
+- OpenCV'nin yazı çizimi Türkçe karakter desteklemediği için görüntü üzerindeki etiketlerde Türkçe harfler sadeleştirilir (ş→s, ü→u); arayüzdeki tahmin satırında tam ad gösterilir.
+- Yalnızca Windows'ta çalışır.
+
+**Olası geliştirmeler:** derin öğrenme tabanlı yüz algılama (DNN), eşik değerinin arayüzden ayarlanması, algılanan yüzleri otomatik olarak ayrı klasöre kaydetme.
